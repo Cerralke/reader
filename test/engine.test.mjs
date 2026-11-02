@@ -54,3 +54,20 @@ test('all bundled font files and licenses are published with relative, valid CSS
  for(const file of urls){const data=await readFile(path.join(folder,file));assert.equal(data.subarray(0,4).toString(),'wOF2');}
  for(const font of ['literata','bitter','inter','atkinson-hyperlegible-next','pt-mono'])assert.ok((await readFile(path.join(folder,font+'-LICENSE.txt'))).length>100);
 });
+
+test('downloadUrl validates the optional destination and rejects unsafe schemes',()=>{
+ const base='title: Book\nauthor: Author\nlanguage: pl\nchapters: [a.md]\n';
+ assert.equal(configFrom(base).downloadUrl,undefined);
+ for(const url of ['https://ebooks.example.com/book?format=epub&lang=pl','http://localhost:8080/book'])assert.equal(configFrom(base+`downloadUrl: "${url}"\n`).downloadUrl,url);
+ for(const value of ['true','123','null','[]','""','"/download"','"//example.com/book"','"javascript:alert(1)"','"data:text/html,test"','"file:///tmp/book"','"https://"','"https:example.com"','"https://user:secret@example.com/"'])assert.throws(()=>configFrom(base+`downloadUrl: ${value}\n`),/downloadUrl/);
+});
+test('configured download link is independent of EPUB, escaped, localized and book-specific',async t=>{
+ const root=await fixture(t);const destination='https://ebooks.example.com/title?format=epub&lang=pl';
+ await config(root,s=>s.replace('epub: true','epub: false')+`\ndownloadUrl: ${destination}\n`);
+ let r=await build(root);let home=await readFile(path.join(r.directory,'index.html'),'utf8');
+ assert.match(home,/<a id="book-download" href="https:\/\/ebooks.example.com\/title\?format=epub&amp;lang=pl">Pobierz<\/a>/);assert.doesNotMatch(home,/\sdownload(?:=|\s|>)/);assert.equal(r.epub,false);await assert.rejects(readdir(path.join(r.directory,'downloads')));
+ await config(root,s=>s.replace('language: pl','language: en').replace('/example-book/','/').replace(destination,'https://store.example.org/another-book'));
+ r=await build(root,{format:'html'});home=await readFile(path.join(r.directory,'index.html'),'utf8');assert.match(home,/<a id="book-download" href="https:\/\/store.example.org\/another-book">Download<\/a>/);
+ await config(root,s=>s.replace(/\ndownloadUrl: .*\n/,'\n'));
+ r=await build(root);home=await readFile(path.join(r.directory,'index.html'),'utf8');assert.doesNotMatch(home,/id="book-download"/);
+});

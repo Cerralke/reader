@@ -3,7 +3,7 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {parse} from 'yaml';
 import MarkdownIt from 'markdown-it';
-export interface Config {title:string;author:string;language:string;description?:string;cover?:string;chapters:string[];basePath:string;siteUrl?:string;output:{html:boolean;epub:boolean}}
+export interface Config {title:string;author:string;language:string;description?:string;cover?:string;chapters:string[];basePath:string;siteUrl?:string;downloadUrl?:string;output:{html:boolean;epub:boolean}}
 export interface Chapter {source:string;id:string;title:string;html:string}
 export interface Book {root:string;config:Config;chapters:Chapter[];assets:Map<string,Uint8Array>;identifier:string;slug:string}
 export const escape=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
@@ -13,9 +13,15 @@ export function configFrom(text:string):Config {
  if(!/^[a-z]{2,8}(-[a-z0-9]{1,8})*$/i.test(v.language)) throw Error('Invalid language tag');
  if(!Array.isArray(v.chapters)||!v.chapters.length||v.chapters.some((s:unknown)=>typeof s!=='string'||!s.endsWith('.md'))) throw Error('chapters must be an explicit nonempty list of Markdown paths');
  if(new Set(v.chapters).size!==v.chapters.length) throw Error('Duplicate chapter reference');
- for(const k of ['cover','description','basePath','siteUrl']) if(v[k]!==undefined&&typeof v[k]!=='string') throw Error(`${k} must be a string`);
+ for(const k of ['cover','description','basePath','siteUrl','downloadUrl']) if(v[k]!==undefined&&typeof v[k]!=='string') throw Error(`${k} must be a string`);
  const base=v.basePath??'/'; if(!/^\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]*\/?$/.test(base)) throw Error('basePath must be a local URL path');
  if(v.siteUrl){const u=new URL(v.siteUrl);if(!['https:','http:'].includes(u.protocol)||u.pathname!=='/'||u.search||u.hash||u.username||u.password)throw Error('siteUrl must be an HTTP(S) origin');}
+ if(v.downloadUrl!==undefined){
+  let url:URL;
+  try{url=new URL(v.downloadUrl);}catch{throw Error('downloadUrl must be an absolute HTTP(S) URL without credentials');}
+  if(!/^https?:\/\//i.test(v.downloadUrl)||!['https:','http:'].includes(url.protocol)||!url.hostname||url.username||url.password)throw Error('downloadUrl must be an absolute HTTP(S) URL without credentials');
+  v.downloadUrl=url.href;
+ }
  if(v.output!==undefined&&(!v.output||typeof v.output!=='object'||Array.isArray(v.output)))throw Error('output must be a mapping');
  for(const k of ['html','epub'])if(v.output?.[k]!==undefined&&typeof v.output[k]!=='boolean')throw Error(`output.${k} must be boolean`);
  return {...v,basePath:base==='/'?'/':base.replace(/\/$/,'')+'/',output:{html:v.output?.html??true,epub:v.output?.epub??true}};

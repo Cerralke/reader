@@ -1,6 +1,6 @@
 # Book Reader
 
-A small TypeScript engine that turns one book's Markdown into a quiet static reading website with local reading progress and an optional author-only, reflowable EPUB 3 export. The reader never offers EPUB downloads; exports stay outside the published website. Both formats use the same parsed chapters. No framework, remote fonts, analytics, backend, or reader account.
+A small TypeScript engine that turns one book's Markdown into a quiet static reading website with local reading progress and an optional author-only, reflowable EPUB 3 export. The reader can link to a separately configured ebook destination; author exports stay outside the published website. Both formats use the same parsed chapters. No framework, remote fonts, analytics, backend, or reader account.
 
 ## Develop the engine
 
@@ -74,7 +74,7 @@ output:
   epub: true
 ```
 
-`title`, `author`, `language` and a nonempty explicit `chapters` list are required. List order is publication order, independent of filenames. UTF-8 and Polish are supported throughout. Optional fields: description, cover, basePath (default `/`), siteUrl (HTTP(S) origin), output (both default true). At least one format must be enabled. `siteUrl` plus `basePath` produces an absolute XML sitemap. Without an origin, a portable path inventory `sitemap.txt` is emitted; configure the origin before submitting a sitemap to search engines.
+`title`, `author`, `language` and a nonempty explicit `chapters` list are required. List order is publication order, independent of filenames. UTF-8 and Polish are supported throughout. Optional fields: description, cover, downloadUrl, basePath (default `/`), siteUrl (HTTP(S) origin), output (both default true). At least one format must be enabled. `siteUrl` plus `basePath` produces an absolute XML sitemap. Without an origin, a portable path inventory `sitemap.txt` is emitted; configure the origin before submitting a sitemap to search engines.
 
 Chapter titles come from YAML frontmatter `title`, then the first Markdown H1, then `Chapter N`. The first Markdown H1 is removed from body content because the page renders its title. Other H1 headings become H2. Frontmatter metadata beyond title is currently ignored. Use H2 and deeper headings for chapter sections.
 
@@ -120,7 +120,15 @@ dist/
   sitemap.xml
 ```
 
-Deploy only the contents of `dist` to any static host at the configured base path. All generated site navigation, images and styling work under a subpath. No rewrite rules are needed. The homepage offers “Start reading” and, when progress is available, “Continue reading”. There are no EPUB download links or EPUB files in `dist`, even with `--format all` or `output.epub: true`. Rebuilding also removes an old `dist/downloads` directory. If deploying over an older release, **replace the remote output or delete previously uploaded EPUB files**; a local rebuild cannot remove files left on a hosting server. Author EPUB exports must remain outside the published directory.
+Deploy only the contents of `dist` to any static host at the configured base path. All generated site navigation, images and styling work under a subpath. No rewrite rules are needed. The homepage offers “Start reading” and, when progress is available, “Continue reading”. There are no generated EPUB files in `dist`, even with `--format all` or `output.epub: true`. An optional “Pobierz” (English: “Download”) action links to the configured `downloadUrl` independently of EPUB generation. Rebuilding also removes an old `dist/downloads` directory. If deploying over an older release, **replace the remote output or delete previously uploaded EPUB files**; a local rebuild cannot remove files left on a hosting server. Author EPUB exports must remain outside the published directory.
+
+To show the secondary ebook action on a book's homepage, add its destination in that book's `book.yaml`:
+
+```yaml
+downloadUrl: https://example.com/ebooks/my-book
+```
+
+The optional URL must be an absolute HTTP(S) address without embedded credentials. When omitted, the action is absent. The link works without JavaScript and navigates in the same tab; it has no `download` attribute and does not initiate local file generation or downloading. The destination controls what happens after navigation. It is used as configured, independently of `basePath` and `output.epub`. Each book can specify its own destination. The engine does not contact this URL during a build or page load.
 
 ## Reading and accessibility
 

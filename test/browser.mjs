@@ -82,3 +82,20 @@ test('reading progress: reopen, resume link, corrupt/blocked storage and hash na
  const blocked=await browser.newContext();await blocked.addInitScript(()=>{Object.defineProperty(window,'localStorage',{get(){throw Error('Blocked')}})});const safe=await blocked.newPage();safe.on('pageerror',e=>errors.push(e.message));await safe.goto(chapter);await safe.evaluate(()=>scrollTo(0,2000));await safe.reload();assert.ok(await safe.locator('article').isVisible());await blocked.close();
  assert.deepEqual(errors,[]);await context.close();
 });
+
+test('configured ebook action navigates without JavaScript instead of downloading',async t=>{
+ const root=await mkdtemp(path.join(os.tmpdir(),'reader-download-'));
+ await cp(new URL('../example/',import.meta.url),root,{recursive:true,filter:p=>!p.includes('/dist')});
+ const destination='https://ebooks.example.test/book?format=epub&lang=pl';
+ await appendFile(path.join(root,'book.yaml'),'\ndownloadUrl: '+destination+'\n');
+ const running=await dev(root,0);
+ t.after(async()=>{running.close();await rm(root,{recursive:true,force:true})});
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});t.after(()=>browser.close());
+ const context=await browser.newContext({javaScriptEnabled:false});
+ // Keep the functional test local: simulate the configured destination.
+ let requests=0;await context.route('https://ebooks.example.test/**',async route=>{requests++;await route.fulfill({contentType:'text/html',body:'<!doctype html><title>Ebook destination</title><h1>Ebook destination</h1>'})});
+ const page=await context.newPage();let downloads=0;page.on('download',()=>downloads++);
+ await page.goto(`http://127.0.0.1:${running.server.address().port}/example-book/`);
+ const link=page.getByRole('link',{name:'Pobierz',exact:true});assert.equal(await link.getAttribute('href'),destination);assert.equal(await link.getAttribute('download'),null);assert.equal(requests,0);
+ await link.click();await page.waitForURL(destination);assert.equal(await page.title(),'Ebook destination');assert.equal(requests,1);assert.equal(downloads,0);
+});
