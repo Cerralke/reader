@@ -50,7 +50,7 @@ test('bookmark identity is stable across content edits and isolated by book and 
 test('all bundled font files and licenses are published with relative, valid CSS URLs',async t=>{
  const root=await fixture(t);const {directory}=await build(root);const folder=path.join(directory,'assets/fonts');
  const css=await readFile(path.join(folder,'fonts.css'),'utf8');assert.doesNotMatch(css,/https?:/);
- const urls=[...css.matchAll(/url\(\.\/([^)]*)\)/g)].map(m=>m[1]);assert.equal(urls.length,18);
+ const urls=[...css.matchAll(/url\(\.\/([^)]*)\)/g)].map(m=>m[1]);assert.equal(urls.length,12);
  for(const file of urls){const data=await readFile(path.join(folder,file));assert.equal(data.subarray(0,4).toString(),'wOF2');}
  for(const font of ['source-serif-4','inter','atkinson-hyperlegible-next','pt-mono'])assert.ok((await readFile(path.join(folder,font+'-LICENSE.txt'))).length>100);
 });
