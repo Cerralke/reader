@@ -20,21 +20,21 @@ test('browser: mobile, no-JS navigation, preferences, accessibility, no EPUB dow
  assert.equal((await fetch(origin+'/example-book/swiatlo-miedzy-stronami.epub')).status,404);
  await page.getByText('Ustawienia czytania',{exact:true}).first().click();
  const fontSelect=page.getByLabel('Krój pisma');
- assert.deepEqual(await fontSelect.locator('option').allTextContents(),['Domyślny','Szeryfowy','Bezszeryfowy','Czytelny','Maszynowy']);
- assert.equal(await fontSelect.inputValue(),'literata');
- for(const [id,family] of [['literata','Literata'],['bitter','Bitter'],['inter','Inter'],['atkinson','Atkinson Hyperlegible Next'],['pt-mono','PT Mono']]){
+ assert.deepEqual(await fontSelect.locator('option').allTextContents(),['Domyślny','Bezszeryfowy','Czytelny','Maszynowy']);
+ assert.equal(await fontSelect.inputValue(),'source-serif-4');
+ for(const [id,family] of [['source-serif-4','Source Serif 4'],['inter','Inter'],['atkinson','Atkinson Hyperlegible Next'],['pt-mono','PT Mono']]){
   await fontSelect.selectOption(id);
   const faces=await page.evaluate(async family=>{
    const loaded=await document.fonts.load('400 16px "'+family+'"','Zażółć gęślą jaźń');
    return loaded.map(face=>({family:face.family,status:face.status}));
   },family);
-  assert.ok(faces.length>=2,`${family}: Latin and Polish glyph subsets loaded`);
+  assert.ok(faces.length>=(family==='Source Serif 4'?1:2),`${family}: Latin and Polish glyphs loaded`);
   assert.ok(faces.every(face=>face.status==='loaded'));
   assert.ok((await page.locator('main').evaluate(el=>getComputedStyle(el).fontFamily)).includes(family));
   await page.reload();assert.equal(await fontSelect.inputValue(),id);await page.locator('summary').click();
  }
  // Existing saved categories migrate without discarding other preferences.
- for(const [old,current] of [['serif','bitter'],['sans','inter'],['invalid','literata']]){
+ for(const [old,current] of [['serif','source-serif-4'],['literata','source-serif-4'],['bitter','source-serif-4'],['sans','inter'],['invalid','source-serif-4']]){
   await page.evaluate(font=>localStorage.setItem('book-reader-preferences',JSON.stringify({font,theme:'sepia'})),old);
   await page.reload();assert.equal(await fontSelect.inputValue(),current);assert.equal(await page.locator('html').getAttribute('data-theme'),'sepia');
  }
@@ -42,7 +42,7 @@ test('browser: mobile, no-JS navigation, preferences, accessibility, no EPUB dow
  await page.getByLabel('Motyw',{exact:true}).selectOption('sepia');await page.getByLabel('Rozmiar pisma').selectOption('large');await page.getByLabel('Krój pisma').selectOption('inter');await page.reload();assert.equal(await page.locator('html').getAttribute('data-theme'),'sepia');assert.equal(await page.locator('select[name=size]').inputValue(),'large');assert.equal(await page.locator('main').evaluate(el=>getComputedStyle(el).fontSize),'24px');
  await page.getByRole('link',{name:'Zacznij czytać'}).click();assert.equal(await page.locator('html').getAttribute('data-theme'),'sepia');assert.equal(await page.locator('h1').textContent(),'Początek światła');assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  for(const theme of ['light','dark','sepia']){await page.locator('summary').click();await page.getByLabel('Motyw',{exact:true}).selectOption(theme);await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')});const results=await page.evaluate(async()=>(await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}})).violations);assert.deepEqual(results.map(v=>v.id),[],theme);await page.locator('summary').click();}
- const nojs=await browser.newContext({javaScriptEnabled:false,viewport:{width:320,height:640}});const reader=await nojs.newPage();await reader.goto(origin+'/example-book/');await reader.getByRole('link',{name:'Zacznij czytać'}).click();await reader.getByRole('link',{name:'Następny rozdział',exact:false}).click();assert.equal(await reader.locator('h1').textContent(),'Na drugiej stronie');assert.ok(await reader.locator('#preferences').isHidden());assert.ok((await reader.locator('main').evaluate(el=>getComputedStyle(el).fontFamily)).includes('Literata'));assert.ok((await reader.evaluate(()=>document.fonts.load('400 16px Literata','Żółć'))).length>=2);assert.ok(await reader.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await nojs.close();
+ const nojs=await browser.newContext({javaScriptEnabled:false,viewport:{width:320,height:640}});const reader=await nojs.newPage();await reader.goto(origin+'/example-book/');await reader.getByRole('link',{name:'Zacznij czytać'}).click();await reader.getByRole('link',{name:'Następny rozdział',exact:false}).click();assert.equal(await reader.locator('h1').textContent(),'Na drugiej stronie');assert.ok(await reader.locator('#preferences').isHidden());assert.ok((await reader.locator('main').evaluate(el=>getComputedStyle(el).fontFamily)).includes('Source Serif 4'));assert.ok((await reader.evaluate(()=>document.fonts.load('400 16px "Source Serif 4"','Żółć'))).length>=1);assert.ok(await reader.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await nojs.close();
  const blocked=await browser.newContext();await blocked.addInitScript(()=>{Object.defineProperty(window,'localStorage',{get(){throw new Error('Storage unavailable')}})});const safe=await blocked.newPage();await safe.goto(origin+'/example-book/');await safe.locator('summary').click();await safe.getByLabel('Motyw',{exact:true}).selectOption('dark');assert.equal(await safe.locator('html').getAttribute('data-theme'),'dark');await blocked.close();
  await appendFile(path.join(root,'chapters/001.md'),'\n\nAutomatyczna aktualizacja.\n');
  // Poll the served final chapter, rather than merely checking an output timestamp.

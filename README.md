@@ -132,19 +132,18 @@ The optional URL must be an absolute HTTP(S) address without embedded credential
 
 ## Reading and accessibility
 
-Semantic pages, skip link, native navigation, visible focus, descriptive controls, restrained typography, responsive widths and locally bundled fonts work without JavaScript. With JavaScript, a small native disclosure offers light/dark/sepia/system themes, five font choices, three sizes and widths, and two line heights. Preferences persist across chapters via guarded localStorage and are applied in the head before rendering. Storage failures leave controls usable; the default theme respects the OS. There are no animations. Readers retain browser zoom and native accessibility tools.
+Semantic pages, skip link, native navigation, visible focus, descriptive controls, restrained typography, responsive widths and locally bundled fonts work without JavaScript. With JavaScript, a small native disclosure offers light/dark/sepia/system themes, four font choices, three sizes and widths, and two line heights. Preferences persist across chapters via guarded localStorage and are applied in the head before rendering. Storage failures leave controls usable; the default theme respects the OS. There are no animations. Readers retain browser zoom and native accessibility tools.
 
 Reader fonts (Polish UI labels):
 
 | Label | Family |
 | --- | --- |
-| Domyślny | Literata (default) |
-| Szeryfowy | Bitter |
+| Domyślny | Source Serif 4 (default) |
 | Bezszeryfowy | Inter |
 | Czytelny | Atkinson Hyperlegible Next |
 | Maszynowy | PT Mono |
 
-Font WOFF2 files are bundled with the engine and copied into `assets/fonts/` during HTML builds. Browsers load only the needed faces from your own host, including Latin Extended glyphs for Polish; other scripts use system fallbacks. Font licenses and provenance are in `static/fonts/` and accompany generated assets. PT Mono provides regular only, so browsers synthesize its bold and italic; the other families have variable weights and native italics. The default Literata also works without JavaScript. Saved legacy `serif` / `sans` choices migrate to Bitter / Inter. EPUB typography remains controlled by the ebook reader.
+Font WOFF2 files are bundled with the engine and copied into `assets/fonts/` during HTML builds. Browsers load only the needed faces from your own host, including Polish glyphs (full Source Serif 4 fonts and Latin Extended subsets for the other families); other scripts use system fallbacks. Font licenses and provenance are in `static/fonts/` and accompany generated assets. PT Mono provides regular only, so browsers synthesize its bold and italic; the other families have variable weights and native italics. The default Source Serif 4 also works without JavaScript. Saved legacy `serif`, `literata` and `bitter` choices migrate to Source Serif 4; `sans` migrates to Inter. EPUB typography remains controlled by the ebook reader.
 
 Reading progress is saved automatically on scroll (throttled), tab hiding and page exit. It stores the chapter and a relative position within a prose block, so changing the viewport still returns to the same passage. Reopening that chapter restores its position after images load; the homepage offers “Continue reading” without redirecting the reader. Explicit fragment links retain native anchor behavior. No-JavaScript pages stay fully navigable and hide the resume link.
 

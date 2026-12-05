@@ -1,8 +1,7 @@
 import {readdir,readFile} from 'node:fs/promises';
 
 export const fonts = [
-  {id:'literata',family:'"Literata", Georgia, serif'},
-  {id:'bitter',family:'"Bitter", Georgia, serif'},
+  {id:'source-serif-4',family:'"Source Serif 4", Georgia, serif'},
   {id:'inter',family:'"Inter", system-ui, sans-serif'},
   {id:'atkinson',family:'"Atkinson Hyperlegible Next", system-ui, sans-serif'},
   {id:'pt-mono',family:'"PT Mono", monospace'},

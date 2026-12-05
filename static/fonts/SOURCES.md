@@ -1,14 +1,10 @@
 # Bundled reader fonts
 
-Unmodified Latin and Latin Extended WOFF2 files from Fontsource npm packages (upstream Google Fonts). Latin Extended includes Polish glyphs. Files are served locally; no runtime CDN requests.
+Unmodified WOFF2 files from Adobe Source Serif and Fontsource npm packages (upstream Google Fonts). Source Serif 4 uses full variable fonts; other families use Latin and Latin Extended subsets. Both include Polish glyphs. Files are served locally; no runtime CDN requests.
 
-- @fontsource-variable/literata 5.3.0 (Literata)
-  npm integrity: `sha512-1Jw7xvOcoGyB83lxB2nG4bfNbqtX2/TTbdh9sHAOmU064SvmSdulDtA5RBu5JYWf64fdaKX7xU+z3GO1T2bCHA==`
-  License: OFL-1.1; see `literata-LICENSE.txt`.
-
-- @fontsource-variable/bitter 5.3.0 (Bitter)
-  npm integrity: `sha512-TNGusdX+fjWE2b8pTG7kH1A615DbjjSj8/PwVm+iyiFiLFtioHXt6eH5jIFE2kmiA3Ogp03jEyZDsukotzC+4Q==`
-  License: OFL-1.1; see `bitter-LICENSE.txt`.
+- [Adobe Source Serif 4](https://github.com/adobe-fonts/source-serif/tree/release/WOFF2/VAR), official variable TTF WOFF2 files (roman and italic).
+  Upstream Git blob SHAs: `cca344bfa7707992bf39271ee999e385c3727de2` (roman), `9fcf4743dfa259398b94c430ca009ef9a98048dd` (italic).
+  License: OFL-1.1; see `source-serif-4-LICENSE.txt`.
 
 - @fontsource-variable/inter 5.3.0 (Inter)
   npm integrity: `sha512-OupL48va4JNofb97w6NYeF9S7W/kHNKM0Er8Dem5nqi4jeOLrVJDoE8tZEpnMJmtkvNbB1EIPPwHcdkF6b1oUA==`

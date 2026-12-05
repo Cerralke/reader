@@ -15,9 +15,9 @@ export const preferences=String.raw`(()=>{
  let state={};
  try{const v=JSON.parse(localStorage.getItem('book-reader-preferences')||'{}');if(v&&typeof v==='object')state=v}catch{}
  // Preserve the old category choices when upgrading an existing reader.
- if(state.font==='serif')state.font='bitter';
+ if(['serif','literata','bitter'].includes(state.font))state.font='source-serif-4';
  if(state.font==='sans')state.font='inter';
- if(!allowed.font.includes(state.font))state.font='literata';
+ if(!allowed.font.includes(state.font))state.font='source-serif-4';
  function apply(){
   root.removeAttribute('data-theme');
   if(allowed.theme.includes(state.theme)&&state.theme!=='auto')root.dataset.theme=state.theme;
@@ -35,4 +35,4 @@ export const preferences=String.raw`(()=>{
   });
  });
 })();`;
-export const translations={en:{home:'Table of contents',start:'Start reading',download:'Download',resume:'Continue reading',previous:'Previous chapter',next:'Next chapter',settings:'Reading preferences',skip:'Skip to content',font:'Font',size:'Font size',theme:'Theme',width:'Text width',leading:'Line height',options:[['System','Light','Dark','Sepia'],['Default','Serif','Sans-serif','Legible','Typewriter'],['Small','Medium','Large'],['Narrow','Normal','Wide'],['Normal','Relaxed']]},pl:{home:'Spis treści',start:'Zacznij czytać',download:'Pobierz',resume:'Kontynuuj czytanie',previous:'Poprzedni rozdział',next:'Następny rozdział',settings:'Ustawienia czytania',skip:'Przejdź do treści',font:'Krój pisma',size:'Rozmiar pisma',theme:'Motyw',width:'Szerokość tekstu',leading:'Interlinia',options:[['Systemowy','Jasny','Ciemny','Sepia'],['Domyślny','Szeryfowy','Bezszeryfowy','Czytelny','Maszynowy'],['Mały','Średni','Duży'],['Wąski','Zwykły','Szeroki'],['Zwykła','Luźna']]}};
+export const translations={en:{home:'Table of contents',start:'Start reading',download:'Download',resume:'Continue reading',previous:'Previous chapter',next:'Next chapter',settings:'Reading preferences',skip:'Skip to content',font:'Font',size:'Font size',theme:'Theme',width:'Text width',leading:'Line height',options:[['System','Light','Dark','Sepia'],['Default','Sans-serif','Legible','Typewriter'],['Small','Medium','Large'],['Narrow','Normal','Wide'],['Normal','Relaxed']]},pl:{home:'Spis treści',start:'Zacznij czytać',download:'Pobierz',resume:'Kontynuuj czytanie',previous:'Poprzedni rozdział',next:'Następny rozdział',settings:'Ustawienia czytania',skip:'Przejdź do treści',font:'Krój pisma',size:'Rozmiar pisma',theme:'Motyw',width:'Szerokość tekstu',leading:'Interlinia',options:[['Systemowy','Jasny','Ciemny','Sepia'],['Domyślny','Bezszeryfowy','Czytelny','Maszynowy'],['Mały','Średni','Duży'],['Wąski','Zwykły','Szeroki'],['Zwykła','Luźna']]}};

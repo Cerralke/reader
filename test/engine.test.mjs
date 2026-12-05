@@ -52,7 +52,7 @@ test('all bundled font files and licenses are published with relative, valid CSS
  const css=await readFile(path.join(folder,'fonts.css'),'utf8');assert.doesNotMatch(css,/https?:/);
  const urls=[...css.matchAll(/url\(\.\/([^)]*)\)/g)].map(m=>m[1]);assert.equal(urls.length,18);
  for(const file of urls){const data=await readFile(path.join(folder,file));assert.equal(data.subarray(0,4).toString(),'wOF2');}
- for(const font of ['literata','bitter','inter','atkinson-hyperlegible-next','pt-mono'])assert.ok((await readFile(path.join(folder,font+'-LICENSE.txt'))).length>100);
+ for(const font of ['source-serif-4','inter','atkinson-hyperlegible-next','pt-mono'])assert.ok((await readFile(path.join(folder,font+'-LICENSE.txt'))).length>100);
 });
 
 test('downloadUrl validates the optional destination and rejects unsafe schemes',()=>{
