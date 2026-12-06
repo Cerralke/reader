@@ -4,3 +4,18 @@ dist/
 *.tgz
 
 *.epub
+
+# Private publication inputs, independent of filename case.
+*.[eE][pP][uU][bB]
+/private/
+.env
+.env.*
+*.pem
+*.key
+credentials*.json
+service-account*.json
+/orders/
+/order-logs/
+__pycache__/
+*.py[cod]
+.venv/

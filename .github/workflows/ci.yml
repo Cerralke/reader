@@ -1,24 +1,16 @@
-name: Validate
+name: Validate library
 on: [push, pull_request]
 jobs:
-  test:
+  validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-python@v5
         with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm test
-      - run: npm run example
-      - run: npm pack --dry-run
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-      - name: Validate EPUB
+          python-version: '3.12'
+      - run: python3 -m unittest discover -s tests -v
+      - run: python3 tools/validate.py
+      - name: Validate demo without publishing it
         run: |
-          curl --fail --location https://github.com/w3c/epubcheck/releases/download/v5.3.0/epubcheck-5.3.0.zip -o "$RUNNER_TEMP/epubcheck.zip"
-          unzip -q "$RUNNER_TEMP/epubcheck.zip" -d "$RUNNER_TEMP"
-          EPUBCHECK_JAR="$RUNNER_TEMP/epubcheck-5.3.0/epubcheck.jar" npm run check:epub
+          python3 tools/publish.py generate --catalog example/library.json --output private/ci-demo
+          python3 tools/validate.py --catalog example/library.json --output private/ci-demo

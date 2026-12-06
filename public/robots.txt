@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://biblioteka.mariadunkel.art/sitemap.xml

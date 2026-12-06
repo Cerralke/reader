@@ -1,0 +1,67 @@
+{
+  "site": {
+    "title": "Biblioteka demonstracyjna",
+    "origin": "https://example.com",
+    "author": "Przykładowa Autorka",
+    "salesReady": false
+  },
+  "series": [
+    {
+      "id": "cykl-przykladowy",
+      "name": "Cykl przykładowy"
+    }
+  ],
+  "books": [
+    {
+      "slug": "swiatlo-miedzy-stronami",
+      "title": "Światło między stronami",
+      "published": true,
+      "language": "pl",
+      "seriesId": "cykl-przykladowy",
+      "volume": 1,
+      "cover": "example/assets/cover.png",
+      "blurb": "Materiał demonstracyjny na licencji MIT. To przykład działania biblioteki, nie książka Marii Dunkel.",
+      "publication": {
+        "publisher": "Przykład techniczny",
+        "year": null,
+        "isbn": null
+      },
+      "seo": {
+        "description": "Przykładowa książka do lokalnej kontroli biblioteki i czytnika."
+      },
+      "online": {
+        "enabled": true,
+        "rightsConfirmed": true,
+        "confirmedOn": "2026-12-04",
+        "body": "example/library/body.html"
+      },
+      "sales": []
+    },
+    {
+      "slug": "przyklad-samodzielny",
+      "title": "Przykład książki samodzielnej",
+      "published": true,
+      "language": "pl",
+      "seriesId": null,
+      "volume": null,
+      "cover": "example/assets/cover.png",
+      "blurb": "Materiał demonstracyjny na licencji MIT. To przykład działania biblioteki, nie książka Marii Dunkel.",
+      "publication": {
+        "publisher": "Przykład techniczny",
+        "year": null,
+        "isbn": null
+      },
+      "seo": {
+        "description": "Przykładowa książka do lokalnej kontroli biblioteki i czytnika."
+      },
+      "online": {
+        "enabled": true,
+        "rightsConfirmed": true,
+        "confirmedOn": "2026-12-04",
+        "body": "example/library/body.html"
+      },
+      "sales": []
+    }
+  ],
+  "legal": []
+}
