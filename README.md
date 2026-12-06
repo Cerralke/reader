@@ -28,6 +28,16 @@ Download EPUBCheck from its [official releases](https://github.com/w3c/epubcheck
 java -jar /path/to/epubcheck.jar my-book/example-novel.epub
 ```
 
+## Book catalog
+
+Run `npm run build:catalog` to generate the Polish catalog at `dist/index.html`. Publish the contents of `dist/` at the root of the catalog domain. The catalog does not need JavaScript in the browser. The single-book build still writes to the selected book's own `dist/` directory.
+
+GitHub Pages publishes `dist/` on pushes to `develop` through the Publish catalog workflow. The repository's Pages source is GitHub Actions. For `biblioteka.mariadunkel.art`, set the custom domain in the repository's Pages settings and point the DNS CNAME for `biblioteka` to `cerralke.github.io`. Enable Enforce HTTPS once GitHub has issued the certificate.
+
+Edit the book groups in `scripts/build-catalog.mjs`. Set `startedOn` to the publication date of the first volume of each series, in `YYYY-MM-DD` format. Series appear newest first, followed by the undated “Poza serią” group. Place books in their series in volume order and provide a Goodreads URL for each title. Add only the supplied format destinations in the optional `links` object, using `online`, `ebook`, `audiobook` and `print` as keys. The `online` destination can be a root-relative path to a reader published on the same domain.
+
+The author mark and palette come from the [Maria Dunkel author site](https://github.com/Cerralke/landing-page). The catalog uses the bundled Source Serif 4 font.
+
 ## Install in a separate book repository
 
 `@your-scope/book-reader` is a **placeholder**, not a published package or claimed npm identity. Choose an available package name in `package.json` before publishing. The executable is always `book-reader`. No package has been published by this project setup.

@@ -1,0 +1,238 @@
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("source-serif-4.woff2") format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --background: #0b0b0d;
+  --text: #e5e0da;
+  --muted: #aaa5a0;
+  --quiet: #928d89;
+  --line: #393437;
+  --serif: "Source Serif 4", Georgia, serif;
+  --sans: system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font: 1rem/1.5 var(--sans);
+}
+
+.frame {
+  width: min(73rem, 100% - 2 * clamp(1.25rem, 6vw, 5rem));
+  margin-inline: auto;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: .27em;
+  text-decoration-thickness: 1px;
+}
+
+a:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
+}
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .15rem 1rem;
+  min-height: 5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.wordmark,
+.author-site {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.wordmark {
+  font-family: var(--serif);
+  font-size: .99rem;
+  letter-spacing: .14em;
+}
+
+.author-site {
+  gap: .55rem;
+  color: var(--muted);
+  font-size: .68rem;
+  letter-spacing: .13em;
+}
+
+.site-header a:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+.external-arrow {
+  position: relative;
+  display: inline-block;
+  width: .75em;
+  height: .75em;
+}
+
+.external-arrow::before,
+.external-arrow::after {
+  position: absolute;
+  top: 0;
+  right: 0;
+  content: "";
+}
+
+.external-arrow::before {
+  width: .48em;
+  height: .48em;
+  border-top: 1px solid currentColor;
+  border-right: 1px solid currentColor;
+}
+
+.external-arrow::after {
+  width: .93em;
+  border-top: 1px solid currentColor;
+  transform: rotate(-45deg);
+  transform-origin: right center;
+}
+
+main { flex: 1; }
+
+.page-heading {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: end;
+  min-height: clamp(13rem, 30vw, 21rem);
+  padding-block: 4rem clamp(2.4rem, 5vw, 4.25rem);
+  border-bottom: 1px solid var(--line);
+  background: var(--background);
+}
+
+h1 {
+  margin: 0;
+  font: 400 clamp(3rem, 9.5vw, 8rem)/.95 var(--serif);
+  letter-spacing: -.045em;
+  overflow-wrap: anywhere;
+}
+
+.author-mark {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: min(45%, 27rem);
+  height: 100%;
+  object-fit: contain;
+  object-position: center right;
+  mix-blend-mode: lighten;
+}
+
+.catalog {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2.25rem clamp(1.25rem, 4vw, 3.5rem);
+  padding-block: clamp(2rem, 4.5vw, 3.75rem) 4rem;
+}
+
+.book-group h2 {
+  margin: 0;
+  padding-bottom: .85rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: .72rem;
+  font-weight: 500;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.series-label { color: var(--quiet); }
+
+.series-label::after {
+  content: "·";
+  margin-inline-start: .45em;
+}
+
+.book-list,
+.formats {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.book {
+  padding-block: 1.15rem;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.book h3 {
+  margin: 0;
+  font: 400 clamp(1.5rem, 2.7vw, 2rem)/1.2 var(--serif);
+}
+
+.book h3 a {
+  display: inline-block;
+  min-height: 1.5em;
+  text-decoration-color: transparent;
+}
+
+.book .external-arrow {
+  color: var(--quiet);
+  font-size: .48em;
+  vertical-align: .24em;
+}
+
+.book h3 a:hover,
+.book h3 a:focus-visible {
+  text-decoration-color: currentColor;
+}
+
+.formats {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: .85rem;
+  margin-top: .2rem;
+}
+
+.formats a {
+  display: inline-grid;
+  align-items: center;
+  min-height: 28px;
+  color: var(--muted);
+  font-size: .8rem;
+}
+
+.formats a:hover { color: var(--text); }
+
+.site-footer {
+  padding-block: 1.1rem 1.4rem;
+  border-top: 1px solid var(--line);
+  color: var(--quiet);
+  font-size: .8rem;
+  letter-spacing: .04em;
+}
+
+@media (max-width: 62rem) {
+  .catalog { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 38rem) {
+  .catalog { grid-template-columns: minmax(0, 1fr); }
+  .author-mark { opacity: .7; }
+}

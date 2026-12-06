@@ -27,6 +27,7 @@
   ],
   "scripts": {
     "build": "tsc",
+    "build:catalog": "npm run build && node scripts/build-catalog.mjs",
     "test": "npm run build && node --test test/*.test.mjs",
     "example": "node lib/cli.js build example",
     "prepack": "npm run build",
