@@ -1,38 +1,43 @@
-import {fonts} from './fonts.js';
 export const css=`
-:root{color-scheme:light dark;--bg:#faf9f6;--fg:#24231f;--muted:#625f56;--line:#d8d5cc;--size:clamp(1.0625rem,1rem + .3vw,1.1875rem);--width:65ch;--leading:1.8;--font:${fonts[0].family}}
-@media(prefers-color-scheme:dark){:root{--bg:#191a18;--fg:#e7e4dc;--muted:#b8b5ab;--line:#484941}}
-:root[data-theme=light]{color-scheme:light;--bg:#faf9f6;--fg:#24231f;--muted:#625f56;--line:#d8d5cc}
-:root[data-theme=dark]{color-scheme:dark;--bg:#191a18;--fg:#e7e4dc;--muted:#b8b5ab;--line:#484941}
-:root[data-theme=sepia]{color-scheme:light;--bg:#f2e7d2;--fg:#352b20;--muted:#66513c;--line:#c6b79d}
-*{box-sizing:border-box}html{background:var(--bg);color:var(--fg);font-size:100%}body{margin:0;padding:1.5rem clamp(1rem,4vw,3rem) 4rem}a{color:inherit;text-underline-offset:.2em}a:hover{text-decoration-thickness:2px}:focus-visible{outline:3px solid currentColor;outline-offset:5px}header,main,footer{max-width:var(--width);margin-inline:auto}header,footer,nav,aside{font:1rem/1.6 system-ui,sans-serif}header{padding-block:.5rem 2rem;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}main{font-family:var(--font);font-size:var(--size);line-height:var(--leading);overflow-wrap:anywhere;padding-top:2rem}h1,h2,h3,h4,h5,h6{line-height:1.25;font-weight:500;text-wrap:balance;margin:2em 0 .8em}h1{font-size:clamp(2rem,6vw,3.25rem);margin-top:.25em;letter-spacing:-.025em}p{margin:0 0 1.25em}blockquote{margin:1.8em 0;padding-left:1.25em;border-left:2px solid var(--line);font-style:italic}hr{border:0;text-align:center;margin:2.5em 0}hr:after{content:'⁂';letter-spacing:.4em}img{max-width:100%;height:auto}pre{overflow:auto}table{display:block;overflow:auto}code{font-size:.9em}footer{margin-top:3rem;padding-top:1.5rem;border-top:1px solid var(--line)}nav{display:flex;gap:1.5rem;justify-content:space-between;flex-wrap:wrap}.eyebrow{font: .8rem/1.5 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.author{color:var(--muted)}.cover{max-height:22rem;width:auto;display:block;margin:0 auto 2rem}.actions{display:flex;gap:1.5rem;align-items:center;flex-wrap:wrap;margin:2rem 0}.primary{border:1px solid var(--fg);padding:.6em 1em;text-decoration:none}.toc{list-style:none;padding:0}.toc li{border-bottom:1px solid var(--line);padding:.75em 0}.skip{position:absolute;top:-10rem}.skip:focus{top:1rem;background:var(--bg);padding:1rem;z-index:2}aside{max-width:65ch;margin:1rem auto}fieldset{border:1px solid var(--line);padding:1rem;display:flex;gap:1rem;flex-wrap:wrap}label{display:grid;gap:.3rem}select{font:inherit;background:var(--bg);color:var(--fg);padding:.4rem;border:1px solid var(--muted)}summary{cursor:pointer} [hidden]{display:none!important}@media print{header,aside,.actions,footer{display:none}body{padding:0}html{background:white;color:black}}
+:root{color-scheme:dark;--bg:#0b0b0d;--fg:#e5e0da;--muted:#aaa5a0;--line:#393437;font-size:100%;background:var(--bg);color:var(--fg);scroll-padding-top:6rem}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:0 clamp(.5rem,2.5vw,2rem) 4rem}
+a{color:inherit;text-underline-offset:.2em}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid currentColor;outline-offset:5px}
+header,main,footer{max-width:52rem;margin-inline:auto}
+header,footer{font:1rem/1.6 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:1rem;padding-block:1.1rem;background:var(--bg);border-bottom:1px solid var(--line)}
+.book-name{font-family:"Source Serif 4",Georgia,serif;font-size:.875rem;letter-spacing:.08em;text-decoration:none;overflow-wrap:anywhere}.book-name:hover{text-decoration:underline}
+main{color-scheme:light;background:#faf9f6;color:#24231f;--muted:#625f56;--line:#d8d5cc;font-family:"Source Serif 4",Georgia,serif;font-size:clamp(1.125rem,1rem + .4vw,1.25rem);line-height:1.85;overflow-wrap:anywhere;padding:clamp(1.5rem,5vw,4rem) clamp(1.25rem,5vw,4rem)}
+h1,h2,h3,h4,h5,h6{line-height:1.25;font-weight:500;text-wrap:balance;margin:2em 0 .8em}
+h1{font-size:clamp(2rem,6vw,3.25rem);margin-top:.25em;letter-spacing:-.025em}
+p{margin:0 0 1.25em}
+blockquote{margin:1.8em 0;padding-left:1.25em;border-left:2px solid var(--line);font-style:italic}
+hr{border:0;text-align:center;margin:2.5em 0}
+hr:after{content:'⁂';letter-spacing:.4em}
+img{max-width:100%;height:auto}
+pre{overflow:auto}
+table{display:block;overflow:auto}
+code{font-size:.9em}
+footer{margin-top:2rem;padding-top:1.5rem;color:var(--muted);border-top:1px solid var(--line)}
+footer nav{display:flex;gap:1.5rem;justify-content:space-between;flex-wrap:wrap}
+.cover-page{display:grid;place-items:center;padding:1rem}
+.cover{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100svh - 13rem);object-fit:contain}
+#reader-menu{grid-column:2;justify-self:center}
+summary{cursor:pointer;min-height:44px;padding:.6rem .85rem;border:1px solid var(--line);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase}
+.menu-panel{position:absolute;left:50%;transform:translateX(-50%);width:min(22rem,calc(100vw - 2rem));max-height:70vh;overflow:auto;background:var(--bg);border:1px solid var(--line);padding:1rem;box-shadow:0 .4rem 1rem #0008}
+#book-buy{grid-column:3;justify-self:end;display:inline-flex;align-items:center;justify-content:center;min-height:44px;font-size:.875rem;background:var(--fg);color:var(--bg);padding:.6rem .85rem;text-align:center;text-decoration:none;font-weight:600}
+#book-buy:hover{text-decoration:underline}
+.toc{list-style:none;padding:0;margin:0}
+.toc li+li{border-top:1px solid var(--line)}
+.toc a{display:block;padding:.75rem 0}
+.skip{position:absolute;top:-10rem}
+.skip:focus{position:fixed;top:1rem;background:var(--bg);padding:1rem;z-index:10}
+@media(max-width:40rem){header{grid-template-columns:minmax(0,1fr) auto;gap:.75rem;padding-block:.75rem}.book-name{grid-column:1;grid-row:1}#reader-menu{grid-column:1/-1;grid-row:2;justify-self:stretch}summary{text-align:center;font-size:.75rem;letter-spacing:.06em;padding:.6rem .75rem}#book-buy{grid-column:2;grid-row:1;font-size:.75rem;padding:.6rem .65rem}}
+@media print{header,footer{display:none}body{padding:0}:root{background:white;color:black}main{max-width:none;padding:0;background:white;color:black}}
 `;
-// Runs in the head to apply stored theme before first paint; storage can be blocked.
-export const preferences=String.raw`(()=>{
- const root=document.documentElement;
- const families=${JSON.stringify(Object.fromEntries(fonts.map(font=>[font.id,font.family])))};
- const allowed={theme:['auto','light','dark','sepia'],font:Object.keys(families),size:['small','medium','large'],width:['narrow','normal','wide'],leading:['normal','relaxed']};
- let state={};
- try{const v=JSON.parse(localStorage.getItem('book-reader-preferences')||'{}');if(v&&typeof v==='object')state=v}catch{}
- // Preserve the old category choices when upgrading an existing reader.
- if(['serif','literata','bitter'].includes(state.font))state.font='source-serif-4';
- if(state.font==='sans')state.font='inter';
- if(!allowed.font.includes(state.font))state.font='source-serif-4';
- function apply(){
-  root.removeAttribute('data-theme');
-  if(allowed.theme.includes(state.theme)&&state.theme!=='auto')root.dataset.theme=state.theme;
-  root.style.setProperty('--font',families[state.font]);
-  root.style.setProperty('--size',({small:'1rem',medium:'1.125rem',large:'1.5rem'})[state.size]||'1.125rem');
-  root.style.setProperty('--width',({narrow:'52ch',normal:'65ch',wide:'78ch'})[state.width]||'65ch');
-  root.style.setProperty('--leading',state.leading==='relaxed'?'2':'1.8');
- }
- apply();
- document.addEventListener('DOMContentLoaded',()=>{
-  const panel=document.getElementById('preferences');if(!panel)return;panel.hidden=false;
-  panel.querySelectorAll('select').forEach(el=>{
-   if(allowed[el.name].includes(state[el.name]))el.value=state[el.name];
-   el.addEventListener('change',()=>{state[el.name]=el.value;apply();try{localStorage.setItem('book-reader-preferences',JSON.stringify(state))}catch{}});
-  });
- });
-})();`;
-export const translations={en:{home:'Table of contents',start:'Start reading',download:'Download',resume:'Continue reading',previous:'Previous chapter',next:'Next chapter',settings:'Reading preferences',skip:'Skip to content',font:'Font',size:'Font size',theme:'Theme',width:'Text width',leading:'Line height',options:[['System','Light','Dark','Sepia'],['Default','Sans-serif','Legible','Typewriter'],['Small','Medium','Large'],['Narrow','Normal','Wide'],['Normal','Relaxed']]},pl:{home:'Spis treści',start:'Zacznij czytać',download:'Pobierz',resume:'Kontynuuj czytanie',previous:'Poprzedni rozdział',next:'Następny rozdział',settings:'Ustawienia czytania',skip:'Przejdź do treści',font:'Krój pisma',size:'Rozmiar pisma',theme:'Motyw',width:'Szerokość tekstu',leading:'Interlinia',options:[['Systemowy','Jasny','Ciemny','Sepia'],['Domyślny','Bezszeryfowy','Czytelny','Maszynowy'],['Mały','Średni','Duży'],['Wąski','Zwykły','Szeroki'],['Zwykła','Luźna']]}};
+export const translations={
+ en:{home:'Table of contents',cover:'Cover',nextPage:'Next page',previousPage:'Previous page',buy:'Buy e-book',previous:'Previous chapter',next:'Next chapter',skip:'Skip to content'},
+ pl:{home:'Spis treści',cover:'Okładka',nextPage:'Następna strona',previousPage:'Poprzednia strona',buy:'Kup e-book',previous:'Poprzedni rozdział',next:'Następny rozdział',skip:'Przejdź do treści'}
+};

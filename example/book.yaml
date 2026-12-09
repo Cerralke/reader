@@ -5,7 +5,7 @@ description: "Krótka opowieść o uważnym czytaniu i drobnych odkryciach."
 cover: assets/cover.png
 basePath: /example-book/
 siteUrl: https://example.com
-# Optional destination for the homepage “Pobierz” link:
+# Optional destination for the persistent “Kup e-book” link:
 # downloadUrl: https://example.com/ebooks/my-book
 chapters:
   - chapters/002.md

@@ -15,10 +15,10 @@ test('configuration validates fields, ordering, output and base path',()=>{
 });
 test('shared model preserves explicit order, Unicode and prose semantics',async t=>{const b=await loadBook(await fixture(t));assert.deepEqual(b.chapters.map(c=>c.title),['Początek światła','Na drugiej stronie']);assert.match(b.chapters[0].html,/<strong>ciszę<\/strong>/);assert.match(b.chapters[0].html,/<blockquote>/);assert.match(b.chapters[0].html,/<h2>Otwarta strona/);assert.match(b.chapters[0].html,/Łąka/);assert.match(b.chapters[0].html,/<hr \/>/);});
 test('end-to-end: HTML, chapter navigation, all internal links, sitemap and assets',async t=>{
- const {directory,book}=await build(await fixture(t));const home=await readFile(path.join(directory,'index.html'),'utf8');assert.match(home,/lang="pl"/);assert.doesNotMatch(home,/Pobierz EPUB|download=/);assert.match(home,/Zacznij czytać/);assert.match(home,/id="resume-reading" hidden/);await assert.rejects(readdir(path.join(directory,'downloads')));
- const first=await readFile(path.join(directory,'chapters',book.chapters[0].id+'.html'),'utf8');assert.match(first,/rel="next"/);assert.doesNotMatch(first,/rel="prev"/);
+ const {directory,book}=await build(await fixture(t));const home=await readFile(path.join(directory,'index.html'),'utf8');assert.match(home,/lang="pl"/);assert.doesNotMatch(home,/Pobierz EPUB|download=/);assert.match(home,/<main id="main" class="cover-page"><img class="cover"/);assert.doesNotMatch(home,/<article|book-opening|Przykładowa Autorka/);assert.doesNotMatch(home,/<script|resume-reading|preferences|data-reader-/);await assert.rejects(readdir(path.join(directory,'downloads')));
+ const first=await readFile(path.join(directory,'chapters',book.chapters[0].id+'.html'),'utf8');assert.match(first,/rel="next"/);assert.match(first,/rel="prev" href="\/example-book\/index.html"/);
  const last=await readFile(path.join(directory,'chapters',book.chapters[1].id+'.html'),'utf8');assert.match(last,/rel="prev"/);assert.doesNotMatch(last,/rel="next"/);
- const files=['index.html',...book.chapters.map(ch=>'chapters/'+ch.id+'.html')];for(const file of files){const html=await readFile(path.join(directory,file),'utf8');assert.match(html,/<main id="main">/);for(const [,ref] of html.matchAll(/(?:src|href)="([^"]+)"/g)){if(ref.startsWith('#')||/^https?:/.test(ref))continue;const p=ref.startsWith(book.config.basePath)?path.join(directory,ref.slice(book.config.basePath.length)):path.resolve(directory,path.dirname(file),ref);assert.ok((await readFile(p)).length,`${file}: ${ref}`);}}
+ const files=['index.html',...book.chapters.map(ch=>'chapters/'+ch.id+'.html')];for(const file of files){const html=await readFile(path.join(directory,file),'utf8');assert.match(html,/<main id="main"(?: class="cover-page")?>/);for(const [,ref] of html.matchAll(/(?:src|href)="([^"]+)"/g)){if(ref.startsWith('#')||/^https?:/.test(ref))continue;const p=ref.startsWith(book.config.basePath)?path.join(directory,ref.slice(book.config.basePath.length)):path.resolve(directory,path.dirname(file),ref);assert.ok((await readFile(p)).length,`${file}: ${ref}`);}}
  assert.deepEqual(await readFile(path.join(directory,'assets/cover.png')),book.assets.get('assets/cover.png'));assert.match(await readFile(path.join(directory,'sitemap.xml'),'utf8'),/https:\/\/example.com\/example-book\/chapters\//);
 });
 test('EPUB ZIP mimetype, metadata, ordered spine, navigation, images and content',async t=>{
@@ -35,24 +35,18 @@ test('rejects traversal, symlink escape, remote images and unknown chapter links
  await config(root,s=>s.replace('../outside.md','chapters/001.md'));await rm(path.join(root,'chapters/001.md'));await symlink('/etc/hosts',path.join(root,'chapters/001.md'));await assert.rejects(build(root),/escapes book directory/);
 });
 test('failed build preserves last successful publication',async t=>{const root=await fixture(t);const r=await build(root);const old=await readFile(path.join(r.directory,'index.html'));await rm(path.join(root,'assets/cover.png'));await assert.rejects(build(root),/Missing file/);assert.deepEqual(await readFile(path.join(r.directory,'index.html')),old);});
-test('English localization, root path and portable sitemap fallback',async t=>{const root=await fixture(t);await config(root,s=>s.replace('language: pl','language: en').replace('basePath: /example-book/','basePath: /').replace('siteUrl: https://example.com',''));const r=await build(root);const home=await readFile(path.join(r.directory,'index.html'),'utf8');assert.doesNotMatch(home,/Download EPUB|download=/);assert.match(home,/Continue reading/);assert.match(home,/Start reading/);assert.match(home,/href="\/chapters\//);assert.match(await readFile(path.join(r.directory,'sitemap.txt'),'utf8'),/^\/index.html/);});
+test('English localization, root path and portable sitemap fallback',async t=>{const root=await fixture(t);await config(root,s=>s.replace('language: pl','language: en').replace('basePath: /example-book/','basePath: /').replace('siteUrl: https://example.com',''));const r=await build(root);const home=await readFile(path.join(r.directory,'index.html'),'utf8');assert.doesNotMatch(home,/Download EPUB|download=/);assert.match(home,/Table of contents/);assert.match(home,/<main id="main" class="cover-page"><img class="cover"/);assert.doesNotMatch(home,/<article|book-opening|Przykładowa Autorka/);assert.match(home,/href="\/chapters\//);assert.match(await readFile(path.join(r.directory,'sitemap.txt'),'utf8'),/^\/index.html/);});
 
 test('rebuild removes previously published EPUB files from the website',async t=>{
  const root=await fixture(t);const r=await build(root);const {mkdir}=await import('node:fs/promises');await mkdir(path.join(r.directory,'downloads'));await writeFile(path.join(r.directory,'downloads/old.epub'),'old');await build(root);await assert.rejects(readdir(path.join(r.directory,'downloads')));assert.ok(await readFile(r.epubFile));
 });
-test('bookmark identity is stable across content edits and isolated by book and base path',async t=>{
- const root=await fixture(t);const id=async()=>{const r=await build(root);return (await readFile(path.join(r.directory,'index.html'),'utf8')).match(/data-reader-book="([^"]+)"/)[1];};
- const original=await id();await writeFile(path.join(root,'chapters/001.md'),'# Edited chapter\nNew content.');assert.equal(await id(),original);
- await config(root,s=>s.replace('/example-book/','/another-book/'));assert.notEqual(await id(),original);
- await config(root,s=>s.replace('/another-book/','/example-book/').replace('Światło między stronami','Another book'));assert.notEqual(await id(),original);
-});
-
 test('all bundled font files and licenses are published with relative, valid CSS URLs',async t=>{
  const root=await fixture(t);const {directory}=await build(root);const folder=path.join(directory,'assets/fonts');
  const css=await readFile(path.join(folder,'fonts.css'),'utf8');assert.doesNotMatch(css,/https?:/);
- const urls=[...css.matchAll(/url\(\.\/([^)]*)\)/g)].map(m=>m[1]);assert.equal(urls.length,12);
+ const urls=[...css.matchAll(/url\(\.\/([^)]*)\)/g)].map(m=>m[1]);assert.equal(urls.length,2);
  for(const file of urls){const data=await readFile(path.join(folder,file));assert.equal(data.subarray(0,4).toString(),'wOF2');}
- for(const font of ['source-serif-4','inter','atkinson-hyperlegible-next','pt-mono'])assert.ok((await readFile(path.join(folder,font+'-LICENSE.txt'))).length>100);
+ assert.deepEqual((await readdir(folder)).sort(),['SourceSerif4Variable-Italic.ttf.woff2','SourceSerif4Variable-Roman.ttf.woff2','fonts.css','source-serif-4-LICENSE.txt'].sort());
+ for(const font of ['source-serif-4'])assert.ok((await readFile(path.join(folder,font+'-LICENSE.txt'))).length>100);
 });
 
 test('downloadUrl validates the optional destination and rejects unsafe schemes',()=>{
@@ -65,9 +59,16 @@ test('configured download link is independent of EPUB, escaped, localized and bo
  const root=await fixture(t);const destination='https://ebooks.example.com/title?format=epub&lang=pl';
  await config(root,s=>s.replace('epub: true','epub: false')+`\ndownloadUrl: ${destination}\n`);
  let r=await build(root);let home=await readFile(path.join(r.directory,'index.html'),'utf8');
- assert.match(home,/<a id="book-download" href="https:\/\/ebooks.example.com\/title\?format=epub&amp;lang=pl">Pobierz<\/a>/);assert.doesNotMatch(home,/\sdownload(?:=|\s|>)/);assert.equal(r.epub,false);await assert.rejects(readdir(path.join(r.directory,'downloads')));
+ assert.match(home,/<a id="book-buy" href="https:\/\/ebooks.example.com\/title\?format=epub&amp;lang=pl">Kup e-book<\/a>/);assert.doesNotMatch(home,/\sdownload(?:=|\s|>)/);assert.equal(r.epub,false);for(const ch of r.book.chapters){const html=await readFile(path.join(r.directory,'chapters',ch.id+'.html'),'utf8');assert.match(html,/<\/details><a id="book-buy"/);assert.doesNotMatch(html.match(/<nav class="menu-panel"[^>]*>[\s\S]*?<\/nav>/)[0],/book-buy/);assert.doesNotMatch(html,/<script|resume-reading|preferences/);assert.match(html,/href="https:\/\/ebooks.example.com\/title\?format=epub&amp;lang=pl"/);}await assert.rejects(readdir(path.join(r.directory,'downloads')));
  await config(root,s=>s.replace('language: pl','language: en').replace('/example-book/','/').replace(destination,'https://store.example.org/another-book'));
- r=await build(root,{format:'html'});home=await readFile(path.join(r.directory,'index.html'),'utf8');assert.match(home,/<a id="book-download" href="https:\/\/store.example.org\/another-book">Download<\/a>/);
+ r=await build(root,{format:'html'});home=await readFile(path.join(r.directory,'index.html'),'utf8');assert.match(home,/<a id="book-buy" href="https:\/\/store.example.org\/another-book">Buy e-book<\/a>/);
  await config(root,s=>s.replace(/\ndownloadUrl: .*\n/,'\n'));
- r=await build(root);home=await readFile(path.join(r.directory,'index.html'),'utf8');assert.doesNotMatch(home,/id="book-download"/);
+ r=await build(root);home=await readFile(path.join(r.directory,'index.html'),'utf8');assert.doesNotMatch(home,/id="book-buy"/);
+});
+
+test('books without cover open the first chapter directly',async t=>{
+ const root=await fixture(t);await config(root,s=>s.replace('cover: assets/cover.png\n',''));
+ const {directory,book}=await build(root);const home=await readFile(path.join(directory,'index.html'),'utf8');
+ assert.match(home,/<article><h1>Początek światła/);assert.doesNotMatch(home,/cover-page|book-opening/);
+ const first=await readFile(path.join(directory,'chapters',book.chapters[0].id+'.html'),'utf8');assert.doesNotMatch(first,/rel="prev"/);
 });

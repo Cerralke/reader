@@ -1,6 +1,6 @@
 # Book Reader
 
-A small TypeScript engine that turns one book's Markdown into a quiet static reading website with local reading progress and an optional author-only, reflowable EPUB 3 export. The reader can link to a separately configured ebook destination; author exports stay outside the published website. Both formats use the same parsed chapters. No framework, remote fonts, analytics, backend, or reader account.
+A small TypeScript engine that turns one book's Markdown into a quiet static reading website with an optional author-only, reflowable EPUB 3 export. The reader can link to a separately configured ebook destination; author exports stay outside the published website. Both formats use the same parsed chapters. No framework, remote fonts, analytics, backend, or reader account.
 
 ## Develop the engine
 
@@ -20,7 +20,7 @@ npm run test:browser
 EPUBCHECK_JAR=/path/to/epubcheck.jar npm run check:epub
 ```
 
-Browser tests need Chromium (default `/usr/bin/chromium`, override with `CHROMIUM_PATH`). They exercise mobile layout, navigation without JS, preferences and reading progress with/without storage, absence of EPUB downloads, rebuilds, and axe WCAG checks. These checks complement human accessibility review.
+Browser tests need Chromium (default `/usr/bin/chromium`, override with `CHROMIUM_PATH`). They exercise mobile layout, navigation without JS, fixed light typography, the separate purchase button and centered table of contents, absence of reading scripts, absence of EPUB downloads, rebuilds, and axe WCAG checks. These checks complement human accessibility review.
 
 Download EPUBCheck from its [official releases](https://github.com/w3c/epubcheck/releases), extract the archive intact, and use Java 11+. `check:epub` rebuilds the example before validation and preserves EPUBCheck's exit status. For another book:
 
@@ -125,14 +125,13 @@ dist/
   index.html
   chapters/chapter-<stable-id>.html
   assets/reader.css
-  assets/reader.js
   assets/cover.png
   sitemap.xml
 ```
 
-Deploy only the contents of `dist` to any static host at the configured base path. All generated site navigation, images and styling work under a subpath. No rewrite rules are needed. The homepage offers “Start reading” and, when progress is available, “Continue reading”. There are no generated EPUB files in `dist`, even with `--format all` or `output.epub: true`. An optional “Pobierz” (English: “Download”) action links to the configured `downloadUrl` independently of EPUB generation. Rebuilding also removes an old `dist/downloads` directory. If deploying over an older release, **replace the remote output or delete previously uploaded EPUB files**; a local rebuild cannot remove files left on a hosting server. Author EPUB exports must remain outside the published directory.
+Deploy only the contents of `dist` to any static host at the configured base path. All generated site navigation, images and styling work under a subpath. No rewrite rules are needed. The book URL opens the cover as the first reading page, directly below the header, with a Next page link to the first chapter. The cover has its own entry in the menu and the first chapter links back to it. Without a configured cover, the book URL opens the first chapter directly. There is no separate title/author introduction block. A sticky header places the title on the left, a native table-of-contents disclosure in the center and the configured “Kup e-book” (English: “Buy e-book”) button on the right. The disclosure contains only the cover and chapters. On small screens the title and purchase button share the top row; the table-of-contents control spans the full row underneath. Chapter pages retain their stable URLs. There are no generated EPUB files in `dist`, even with `--format all` or `output.epub: true`. An optional “Kup e-book” (English: “Buy e-book”) action appears separately on the right of the header on the entry page and every chapter and links to the configured `downloadUrl` independently of EPUB generation. Rebuilding also removes an old `dist/downloads` directory. If deploying over an older release, **replace the remote output or delete previously uploaded EPUB files**; a local rebuild cannot remove files left on a hosting server. Author EPUB exports must remain outside the published directory.
 
-To show the secondary ebook action on a book's homepage, add its destination in that book's `book.yaml`:
+To show the secondary ebook action throughout a book's reader, add its destination in that book's `book.yaml`:
 
 ```yaml
 downloadUrl: https://example.com/ebooks/my-book
@@ -142,30 +141,16 @@ The optional URL must be an absolute HTTP(S) address without embedded credential
 
 ## Reading and accessibility
 
-Semantic pages, skip link, native navigation, visible focus, descriptive controls, restrained typography, responsive widths and locally bundled fonts work without JavaScript. With JavaScript, a small native disclosure offers light/dark/sepia/system themes, four font choices, three sizes and widths, and two line heights. Preferences persist across chapters via guarded localStorage and are applied in the head before rendering. Storage failures leave controls usable; the default theme respects the OS. There are no animations. Readers retain browser zoom and native accessibility tools.
+The reader presents the book as a literary sample, with a purchase destination configured separately for each book. Semantic pages, skip link, native menu, visible focus, chapter navigation and responsive widths work without JavaScript. The reader publishes no scripts and does not read or write browser storage. There is no saved reading position, resume link, or appearance settings. Previously saved preferences and bookmarks are ignored.
 
-Reader fonts (Polish UI labels):
-
-| Label | Family |
-| --- | --- |
-| Domyślny | Source Serif 4 (default) |
-| Bezszeryfowy | Inter |
-| Czytelny | Atkinson Hyperlegible Next |
-| Maszynowy | PT Mono |
-
-Font WOFF2 files are bundled with the engine and copied into `assets/fonts/` during HTML builds. Browsers load only the needed faces from your own host, including Polish glyphs (full Source Serif 4 fonts and Latin Extended subsets for the other families); other scripts use system fallbacks. Font licenses and provenance are in `static/fonts/` and accompany generated assets. PT Mono provides regular only, so browsers synthesize its bold and italic; the other families have variable weights and native italics. The default Source Serif 4 also works without JavaScript. Saved legacy `serif`, `literata` and `bitter` choices migrate to Source Serif 4; `sans` migrates to Inter. EPUB typography remains controlled by the ebook reader.
-
-Reading progress is saved automatically on scroll (throttled), tab hiding and page exit. It stores the chapter and a relative position within a prose block, so changing the viewport still returns to the same passage. Reopening that chapter restores its position after images load; the homepage offers “Continue reading” without redirecting the reader. Explicit fragment links retain native anchor behavior. No-JavaScript pages stay fully navigable and hide the resume link.
-
-Progress uses `localStorage` on the current browser and origin, separately for each book (base path, title, author and language). Editing chapters preserves that identity; changing identifying metadata, domain, browser or base path starts separate progress. It does not sync between devices and is lost when site storage is cleared. Invalid, stale or unavailable storage is ignored; reading remains usable. Content edits may move a saved passage. No data is sent to a server.
+Text uses locally bundled Source Serif 4, dark text on a warm light reading surface, a line height of 1.85 and a comfortable column width. The surrounding surface, header, menu and chapter navigation use the author site’s near-black #0b0b0d palette with warm white #e5e0da text and muted #aaa5a0 accents. The palette stays the same regardless of OS theme. Browser zoom and native accessibility tools remain available. Only the regular and italic Source Serif 4 font files and their license are published in `assets/fonts/`. EPUB typography remains controlled by the ebook reader.
 
 English and Polish interface strings live in `src/reader.ts`; add another small dictionary there. Unrecognized languages fall back to English UI while preserving the book's document language. EPUB leaves typography and theme to the reading system. Author-supplied image descriptions and heading structure still need review. No WCAG certification or device compatibility certification is claimed.
 
 ## Modules and API
 
 - `content.ts`: validated configuration, safe files, one Markdown parser and shared model.
-- `html.ts` / `reader.ts`: static templates, typography and progressive preferences.
-- `progress.ts`: guarded book-specific local bookmarks and position restoration.
+- `html.ts` / `reader.ts`: static templates, fixed typography and the purchase button and table-of-contents menu.
 - `epub.ts`: EPUB 3 package, navigation, spine, XHTML, CSS and embedded images using fflate ZIP.
 - `index.ts`: staged multi-format build.
 - `cli.ts` / `dev.ts`: CLI and loopback-only development server with polling rebuilds.
