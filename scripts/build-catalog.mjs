@@ -8,6 +8,10 @@ const groups = [
       {
         title: 'Pieśń węży',
         goodreads: 'https://www.goodreads.com/book/show/48739917-pie-w-y',
+        links: {
+          ebook: 'https://inanna.pl/ksiazka/piesn-wezy',
+          print: 'https://inanna.pl/ksiazka/piesn-wezy',
+        },
       },
     ],
   },
@@ -18,6 +22,9 @@ const groups = [
       {
         title: 'Drapieżcy Bezkresu',
         goodreads: 'https://www.goodreads.com/book/show/257385231-drapie-cy-bezkresu',
+        links: {
+          ebook: 'https://sagapl.publica.la/library/search/drapie%C5%BCcy%20bezkresu',
+        },
       },
     ],
   },
