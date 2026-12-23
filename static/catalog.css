@@ -135,16 +135,16 @@ h1 {
   position: absolute;
   z-index: -1;
   inset: 0 0 0 auto;
-  width: min(45%, 27rem);
+  width: 40%;
   height: 100%;
-  object-fit: contain;
-  object-position: center right;
+  object-fit: cover;
+  object-position: center 47%;
   mix-blend-mode: lighten;
 }
 
 .catalog {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
   gap: 2.25rem clamp(1.25rem, 4vw, 3.5rem);
   padding-block: clamp(2rem, 4.5vw, 3.75rem) 4rem;
 }
@@ -206,19 +206,20 @@ h1 {
 .formats {
   display: flex;
   flex-wrap: wrap;
-  column-gap: .85rem;
-  margin-top: .2rem;
+  column-gap: 1.35rem;
+  margin-top: .35rem;
 }
 
 .formats a {
   display: inline-grid;
   align-items: center;
-  min-height: 28px;
-  color: var(--muted);
-  font-size: .8rem;
+  min-height: 44px;
+  color: var(--text);
+  text-decoration-color: var(--quiet);
+  font-size: .95rem;
 }
 
-.formats a:hover { color: var(--text); }
+.formats a:hover { text-decoration-color: currentColor; }
 
 .site-footer {
   padding-block: 1.1rem 1.4rem;
@@ -228,11 +229,10 @@ h1 {
   letter-spacing: .04em;
 }
 
-@media (max-width: 62rem) {
-  .catalog { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
 @media (max-width: 38rem) {
-  .catalog { grid-template-columns: minmax(0, 1fr); }
-  .author-mark { opacity: .7; }
+  .site-header { min-height: 4rem; }
+  .author-mark { object-fit: contain; object-position: center right; }
+  .page-heading { min-height: 11rem; padding-block: 2rem; }
+  .catalog { gap: 1.8rem; padding-bottom: 2rem; }
+  .book { padding-block: 1rem .65rem; }
 }
